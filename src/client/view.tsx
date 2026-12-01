@@ -13,6 +13,7 @@ import type { Translate } from './locales.ts'
 import { SyncStatusBar } from './components/SyncStatusBar.tsx'
 import { ActivityRings } from './components/ActivityRings.tsx'
 import { SleepCard } from './components/SleepCard.tsx'
+import { StressCard } from './components/StressCard.tsx'
 import { HeartRateCard } from './components/HeartRateCard.tsx'
 import { MetricGrid } from './components/MetricGrid.tsx'
 import { LoginModal } from './components/LoginModal.tsx'
@@ -215,6 +216,7 @@ export const HealthView: React.FC<HealthViewProps> = ({ actions, t }) => {
       {/* Middle Row: Sleep Quality & Heart Rate */}
       <div className="dsh-health-grid-row">
         <SleepCard metrics={today} t={t} />
+        <StressCard metrics={today} t={t} />
         <HeartRateCard metrics={today} t={t} />
       </div>
 
