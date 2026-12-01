@@ -44,7 +44,10 @@ export class HealthDatabase {
         spo2_avg, spo2_min, spo2_max, spo2_lack_count, spo2_latest, spo2_latest_ts,
         steps_goal, steps_goal_achieved, calories_goal, calories_goal_achieved,
         intensity_goal, intensity_goal_achieved, intensity_min, valid_stand_count,
-        source, updated_at
+        source, updated_at,
+        sleep_avg_breath, sleep_max_hr, sleep_min_hr, sleep_max_spo2, sleep_min_spo2,
+        stress_avg, stress_min, stress_max, stress_relax_min, stress_mild_min,
+        stress_moderate_min, stress_severe_min
       ) VALUES (
         ?, ?, ?, ?,
         ?, ?, ?, ?, ?,
@@ -55,7 +58,8 @@ export class HealthDatabase {
         ?, ?, ?, ?, ?, ?,
         ?, ?, ?, ?,
         ?, ?, ?, ?,
-        ?, ?
+        ?, ?,
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
       )
       ON CONFLICT(date) DO UPDATE SET
         steps = excluded.steps,
@@ -98,7 +102,19 @@ export class HealthDatabase {
         intensity_min = excluded.intensity_min,
         valid_stand_count = excluded.valid_stand_count,
         source = excluded.source,
-        updated_at = excluded.updated_at
+        updated_at = excluded.updated_at,
+        sleep_avg_breath = excluded.sleep_avg_breath,
+        sleep_max_hr = excluded.sleep_max_hr,
+        sleep_min_hr = excluded.sleep_min_hr,
+        sleep_max_spo2 = excluded.sleep_max_spo2,
+        sleep_min_spo2 = excluded.sleep_min_spo2,
+        stress_avg = excluded.stress_avg,
+        stress_min = excluded.stress_min,
+        stress_max = excluded.stress_max,
+        stress_relax_min = excluded.stress_relax_min,
+        stress_mild_min = excluded.stress_mild_min,
+        stress_moderate_min = excluded.stress_moderate_min,
+        stress_severe_min = excluded.stress_severe_min
     `)
 
     stmt.run(
@@ -144,6 +160,18 @@ export class HealthDatabase {
       m.validStandCount ?? null,
       m.source ?? 'xiaomi',
       m.updatedAt ?? Math.floor(Date.now() / 1000),
+      m.sleepAvgBreath ?? null,
+      m.sleepMaxHr ?? null,
+      m.sleepMinHr ?? null,
+      m.sleepMaxSpo2 ?? null,
+      m.sleepMinSpo2 ?? null,
+      m.stressAvg ?? null,
+      m.stressMin ?? null,
+      m.stressMax ?? null,
+      m.stressRelaxMinutes ?? null,
+      m.stressMildMinutes ?? null,
+      m.stressModerateMinutes ?? null,
+      m.stressSevereMinutes ?? null,
     )
   }
 
@@ -306,6 +334,18 @@ function mapRowToDailyMetrics(r: Record<string, unknown>): DailyMetrics {
     sleepWakeTime: r.sleep_wake_ts !== null && r.sleep_wake_ts !== undefined ? Number(r.sleep_wake_ts) : null,
     sleepAvgHr: r.sleep_avg_hr !== null && r.sleep_avg_hr !== undefined ? Number(r.sleep_avg_hr) : null,
     sleepAvgSpo2: r.sleep_avg_spo2 !== null && r.sleep_avg_spo2 !== undefined ? Number(r.sleep_avg_spo2) : null,
+    sleepAvgBreath: r.sleep_avg_breath !== null && r.sleep_avg_breath !== undefined ? Number(r.sleep_avg_breath) : null,
+    sleepMaxHr: r.sleep_max_hr !== null && r.sleep_max_hr !== undefined ? Number(r.sleep_max_hr) : null,
+    sleepMinHr: r.sleep_min_hr !== null && r.sleep_min_hr !== undefined ? Number(r.sleep_min_hr) : null,
+    sleepMaxSpo2: r.sleep_max_spo2 !== null && r.sleep_max_spo2 !== undefined ? Number(r.sleep_max_spo2) : null,
+    sleepMinSpo2: r.sleep_min_spo2 !== null && r.sleep_min_spo2 !== undefined ? Number(r.sleep_min_spo2) : null,
+    stressAvg: r.stress_avg !== null && r.stress_avg !== undefined ? Number(r.stress_avg) : null,
+    stressMin: r.stress_min !== null && r.stress_min !== undefined ? Number(r.stress_min) : null,
+    stressMax: r.stress_max !== null && r.stress_max !== undefined ? Number(r.stress_max) : null,
+    stressRelaxMinutes: r.stress_relax_min !== null && r.stress_relax_min !== undefined ? Number(r.stress_relax_min) : null,
+    stressMildMinutes: r.stress_mild_min !== null && r.stress_mild_min !== undefined ? Number(r.stress_mild_min) : null,
+    stressModerateMinutes: r.stress_moderate_min !== null && r.stress_moderate_min !== undefined ? Number(r.stress_moderate_min) : null,
+    stressSevereMinutes: r.stress_severe_min !== null && r.stress_severe_min !== undefined ? Number(r.stress_severe_min) : null,
     hrAvg: r.hr_avg !== null && r.hr_avg !== undefined ? Number(r.hr_avg) : null,
     hrResting: r.hr_resting !== null && r.hr_resting !== undefined ? Number(r.hr_resting) : null,
     hrMax: r.hr_max !== null && r.hr_max !== undefined ? Number(r.hr_max) : null,

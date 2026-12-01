@@ -8,7 +8,7 @@ import asyncio
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -99,6 +99,7 @@ async def run_sync(
             "sleep",
             "heart_rate",
             "spo2",
+            "stress",
             "calories",
             "intensity",
             "valid_stand",
@@ -205,6 +206,50 @@ async def run_sync(
                             )
                         conn.commit()
                     counters["segments"] += len(segs)
+
+                    # Extra sleep fields parsed from the raw payload: the typed model
+                    # drops avg_breath, and the top-level max/min HR & SpO2 were never
+                    # written into daily_metrics before.
+                    try:
+                        import json as _sjson
+                        from mi_fitness.client import data as _sdata
+
+                        _end_dt = datetime.now(tz=timezone(timedelta(hours=8)))
+                        _end_ts = int(_end_dt.replace(hour=23, minute=59, second=59, microsecond=0).timestamp())
+                        _start_ts = _end_ts - 86400 * days + 1
+                        _resp = await client._request(
+                            "GET",
+                            _sdata.RELATIVES_AGGREGATED_DATA_PATH,
+                            params={
+                                "relative_uid": uid,
+                                "key": "sleep",
+                                "tag": "daily_report",
+                                "start_time": _start_ts,
+                                "end_time": _end_ts,
+                                "limit": days,
+                            },
+                        )
+                        for _item in _resp.get("result", {}).get("data_list", []):
+                            _d = _date_from_ts(_item.get("time"))
+                            if not _d:
+                                continue
+                            _v = _sjson.loads(_item.get("value") or "{}")
+                            _br_sum = 0.0
+                            _br_dur = 0
+                            for _s in (_v.get("segment_details") or []):
+                                _b = _s.get("avg_breath")
+                                _dur = _s.get("duration") or 0
+                                if _b:
+                                    _br_sum += float(_b) * _dur
+                                    _br_dur += _dur
+                            _row = by_date.setdefault(_d, {})
+                            _row["sleep_avg_breath"] = round(_br_sum / _br_dur, 1) if _br_dur else None
+                            _row["sleep_max_hr"] = _v.get("max_hr")
+                            _row["sleep_min_hr"] = _v.get("min_hr")
+                            _row["sleep_max_spo2"] = _v.get("max_spo2")
+                            _row["sleep_min_spo2"] = _v.get("min_spo2")
+                    except Exception:
+                        pass
             except Exception:
                 pass
 
@@ -248,6 +293,44 @@ async def run_sync(
                     row["spo2_latest"] = lat_spo2
                     row["spo2_latest_ts"] = lat_ts2
                     counters["spo2"] += 1
+            except Exception:
+                pass
+
+            # Stress (avg/min/max + scale minutes)
+            try:
+                import json as _stjson
+                from mi_fitness.client import data as _stdata
+
+                _st_end = datetime.now(tz=timezone(timedelta(hours=8)))
+                _st_end_ts = int(_st_end.replace(hour=23, minute=59, second=59, microsecond=0).timestamp())
+                _st_start_ts = _st_end_ts - 86400 * days + 1
+                _st_resp = await client._request(
+                    "GET",
+                    _stdata.RELATIVES_AGGREGATED_DATA_PATH,
+                    params={
+                        "relative_uid": uid,
+                        "key": "stress",
+                        "tag": "daily_report",
+                        "start_time": _st_start_ts,
+                        "end_time": _st_end_ts,
+                        "limit": days,
+                    },
+                )
+                for _it in _st_resp.get("result", {}).get("data_list", []):
+                    _dd = _date_from_ts(_it.get("time"))
+                    if not _dd:
+                        continue
+                    _vv = _stjson.loads(_it.get("value") or "{}")
+                    _scale = _vv.get("stress_scale") or {}
+                    _r = by_date.setdefault(_dd, {})
+                    _r["stress_avg"] = _vv.get("avg_stress")
+                    _r["stress_min"] = _vv.get("min_stress")
+                    _r["stress_max"] = _vv.get("max_stress")
+                    _r["stress_relax_min"] = _scale.get("relax")
+                    _r["stress_mild_min"] = _scale.get("mild")
+                    _r["stress_moderate_min"] = _scale.get("moderate")
+                    _r["stress_severe_min"] = _scale.get("severe")
+                    counters["stress"] += 1
             except Exception:
                 pass
 

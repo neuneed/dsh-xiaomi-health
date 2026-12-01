@@ -34,6 +34,11 @@ export interface DailyMetrics {
   sleepWakeTime: number | null
   sleepAvgHr: number | null
   sleepAvgSpo2: number | null
+  sleepAvgBreath: number | null
+  sleepMaxHr: number | null
+  sleepMinHr: number | null
+  sleepMaxSpo2: number | null
+  sleepMinSpo2: number | null
   hrAvg: number | null
   hrResting: number | null
   hrMax: number | null
@@ -49,6 +54,13 @@ export interface DailyMetrics {
   spo2LatestTs: number | null
   intensityMinutes: number | null
   validStandCount: number | null
+  stressAvg: number | null
+  stressMin: number | null
+  stressMax: number | null
+  stressRelaxMinutes: number | null
+  stressMildMinutes: number | null
+  stressModerateMinutes: number | null
+  stressSevereMinutes: number | null
   goals: ActivityGoals
   source: string
   updatedAt: number

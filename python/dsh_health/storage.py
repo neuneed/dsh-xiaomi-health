@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS daily_metrics (
     sleep_wake_ts INTEGER,
     sleep_avg_hr REAL,
     sleep_avg_spo2 REAL,
+    sleep_avg_breath REAL,
     hr_avg REAL,
     hr_resting REAL,
     hr_max REAL,
@@ -123,9 +124,23 @@ def connect(db_path: Path | str) -> sqlite3.Connection:
     return conn
 
 
+MIGRATIONS: tuple[tuple[str, str], ...] = (
+    ("sleep_avg_breath", "ALTER TABLE daily_metrics ADD COLUMN sleep_avg_breath REAL"),
+)
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Add columns introduced after the first release to existing databases."""
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(daily_metrics)")}
+    for column, ddl in MIGRATIONS:
+        if column not in existing:
+            conn.execute(ddl)
+
+
 def init_db(db_path: Path | str) -> None:
     with connect(db_path) as conn:
         conn.executescript(SCHEMA)
+        _migrate(conn)
         conn.commit()
 
 
