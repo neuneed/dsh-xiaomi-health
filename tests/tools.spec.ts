@@ -47,15 +47,23 @@ describe('Xiaomi Health Agent Tools', () => {
     expect(summary.status).toBe('success')
     expect(summary.steps.current).toBeGreaterThan(0)
     expect(summary.sleep.score).toBeGreaterThan(0)
+    expect(summary.sleep.avgBreathPerMinute).toBeGreaterThan(0)
+    expect(summary.sleep.maxHeartRate).toBeGreaterThan(summary.sleep.minHeartRate)
+    expect(summary.stress.avg).toBeGreaterThan(0)
 
     // Test health_query_metrics
     const metricsRes = await registeredTools['health_query_metrics'].execute({ days: 7 })
     expect(metricsRes.metrics.length).toBeGreaterThan(0)
+    expect(metricsRes.metrics[0].sleepAvgBreath).toBeGreaterThan(0)
+    expect(metricsRes.metrics[0].stressAvg).toBeGreaterThan(0)
 
     // Test health_query_sleep
     const sleepRes = await registeredTools['health_query_sleep'].execute({})
     expect(sleepRes.status).toBe('success')
     expect(sleepRes.stages.deepMinutes).toBeGreaterThan(0)
+    expect(sleepRes.avgBreathPerMinute).toBeGreaterThan(0)
+    expect(sleepRes.maxHeartRate).toBeGreaterThan(sleepRes.minHeartRate)
+    expect(sleepRes.minSpo2).toBeGreaterThan(0)
 
     // Test health_get_insights
     const insightsRes = await registeredTools['health_get_insights'].execute({ days: 7 })

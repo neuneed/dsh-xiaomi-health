@@ -256,6 +256,8 @@ The agent will invoke `health_get_summary` and `health_query_sleep` to produce a
 | `health_sync_now` | `days?: number` (default 7) | Triggers on-demand synchronization with Xiaomi Cloud. |
 | `health_get_insights` | `days?: number` (default 7) | Evaluates multi-day wellness patterns and computes a holistic health score. |
 
+> **Extended fields**: tool responses now include sleep average heart rate, sleep respiratory rate (breaths/min), sleep max/min heart rate and SpO2, plus stress average/min/max and relax/mild minutes. Parsed from the raw sleep/stress payloads during sync and stored in `daily_metrics` (the `sleep_avg_breath` column is added automatically on first sync).
+
 ---
 
 ## ⚙️ Configuration Reference

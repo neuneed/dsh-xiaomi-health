@@ -14,6 +14,9 @@ export const SleepCard: React.FC<Props> = ({ metrics, t }) => {
   const remMin = metrics?.sleepRemMinutes ?? 0
   const awakeMin = metrics?.sleepAwakeMinutes ?? 0
   const score = metrics?.sleepScore ?? null
+  const breath = metrics?.sleepAvgBreath ?? null
+  const sleepHr = metrics?.sleepAvgHr ?? null
+  const sleepSpo2 = metrics?.sleepAvgSpo2 ?? null
 
   const hours = Math.floor(totalMin / 60)
   const mins = totalMin % 60
@@ -79,6 +82,37 @@ export const SleepCard: React.FC<Props> = ({ metrics, t }) => {
           <div>{t('sleep.awake')}</div>
           <div className="dsh-health-stage-val" style={{ color: '#ff453a' }}>
             {awakeMin}m
+          </div>
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          gap: '12px',
+          marginTop: '14px',
+          paddingTop: '12px',
+          borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+        }}
+      >
+        <div>
+          <div style={{ fontSize: '11px', color: '#8e8e93' }}>{t('sleep.breathRate')}</div>
+          <div style={{ fontSize: '16px', fontWeight: 600, color: '#63e6e2', marginTop: '2px' }}>
+            {breath === null ? '—' : Math.round(breath) + ' ' + t('sleep.breathUnit')}
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: '11px', color: '#8e8e93' }}>{t('sleep.avgHr')}</div>
+          <div style={{ fontSize: '16px', fontWeight: 600, color: '#ff2d55', marginTop: '2px' }}>
+            {sleepHr === null ? '—' : Math.round(sleepHr) + ' bpm'}
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: '11px', color: '#8e8e93' }}>{t('sleep.avgSpo2')}</div>
+          <div style={{ fontSize: '16px', fontWeight: 600, color: '#0a84ff', marginTop: '2px' }}>
+            {sleepSpo2 === null ? '—' : Math.round(sleepSpo2) + '%'}
           </div>
         </div>
       </div>

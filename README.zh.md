@@ -272,6 +272,8 @@ Agent 将自动唤起 `health_get_summary` 或 `health_query_sleep` 工具读取
 | `health_sync_now` | `days?: number` (默认 7) | 立即触发与小米健康云端的手动同步。 |
 | `health_get_insights` | `days?: number` (默认 7) | 分析近期多日生活习惯规律，输出综合健康评估和生活作息建议。 |
 
+> **扩展指标**：工具返回中现包含睡眠平均心率、睡眠呼吸率（次/分）、睡眠期最高/最低心率与最高/最低血氧，以及压力均值/极值、放松与轻度压力时长等字段；这些数据在同步时从睡眠与压力原始报文中解析并写入 `daily_metrics`（`sleep_avg_breath` 列会在首次同步时自动迁移添加）。
+
 ---
 
 ## ⚙️ 插件配置参数说明
